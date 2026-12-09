@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ukážka</title>
+<style>
+  body{font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding:24px;line-height:1.5}
+  button{font-size:16px;padding:10px 16px;border-radius:8px;border:0;background:#38bdf8;color:#0f172a}
+</style>
+</head>
+<body>
+<h1>HTML → APK funguje 🎉</h1>
+<p>Toto je ukážkový súbor. Nahraď ho svojím HTML v priečinku <b>www</b>.</p>
+<button onclick="dl()">Test stiahnutia súboru</button>
+<script>
+function dl(){
+  const b=new Blob(["a;b;c\n1;2;3\n"],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download="test.csv"; a.click();
+}
+</script>
+</body>
+</html>

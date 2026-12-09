@@ -1,0 +1,82 @@
+name: Build APK
+
+on:
+  push:
+    paths:
+      - 'www/**'
+      - 'app.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Read app.properties
+        id: cfg
+        run: |
+          get() { grep -E "^$1=" app.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
+          NAME="$(get appName)"; ID="$(get appId)"; VER="$(get versionName)"
+          [ -z "$NAME" ] && NAME="Moja appka"
+          [ -z "$ID" ] && ID="com.html2apk.app"
+          [ -z "$VER" ] && VER="1.0"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare web files
+        run: |
+          cd www
+          if [ ! -f index.html ]; then
+            FIRST="$(ls *.html *.htm 2>/dev/null | head -1)"
+            if [ -z "$FIRST" ]; then echo "::error::Do priecinka www nahraj aspon jeden .html subor"; exit 1; fi
+            echo "Pouzivam $FIRST ako index.html"
+            cp "$FIRST" index.html
+          fi
+          cd ..
+          if [ -f www/icon.png ]; then
+            rm -f app/src/main/res/drawable/app_icon.xml
+            cp www/icon.png app/src/main/res/drawable/app_icon.png
+          fi
+
+      - name: Build
+        run: >
+          gradle assembleRelease --no-daemon
+          "-PappName=${{ steps.cfg.outputs.name }}"
+          "-PappId=${{ steps.cfg.outputs.id }}"
+          "-PappVersion=${{ steps.cfg.outputs.ver }}"
+          "-PappCode=${{ github.run_number }}"
+
+      - name: Rename APK
+        run: |
+          SAFE="$(echo '${{ steps.cfg.outputs.name }}' | tr -c 'A-Za-z0-9._-' '_' | sed 's/_*$//')"
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/${SAFE}-${{ steps.cfg.outputs.ver }}-${{ github.run_number }}.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: out/*.apk
+
+      - name: Publish release (APK na priame stiahnutie)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ${{ steps.cfg.outputs.name }} ${{ steps.cfg.outputs.ver }} (build ${{ github.run_number }})
+          files: out/*.apk
