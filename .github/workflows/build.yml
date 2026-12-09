@@ -2,9 +2,8 @@ name: Build APK
 
 on:
   push:
-    paths:
-      - 'www/**'
-      - 'app.properties'
+    paths-ignore:
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
