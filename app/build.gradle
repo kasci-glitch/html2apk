@@ -52,3 +52,8 @@ android {
         abortOnError false
     }
 }
+
+dependencies {
+    // Skener čiarových kódov (Google Code Scanner – nepotrebuje povolenie kamery)
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+}

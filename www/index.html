@@ -88,7 +88,7 @@ main{max-width:640px;margin:0 auto;padding:0 16px}
 <section class="v" id="v-strava" hidden>
 <style>.fl .it{padding:10px 0}.fl .it:first-child{border:0}.fl .add{width:44px;padding:0;font-size:22px;flex:none}.star{color:#e7a400}</style>
 <div class="top"><h1>Strava</h1><p class="mut">Pridávam do: <b id="selM"></b>. Hodnoty sú orientačné, na 100 g / 100 ml.</p></div>
-<main><input id="fs" type="search" placeholder="Hľadať potravinu…"><div class="chips" id="fc"></div><div class="card fl" id="flist"></div><button id="cust" class="w100">+ Vlastná potravina</button></main>
+<main><div class="row" style="flex-wrap:nowrap"><input id="fs" type="search" placeholder="Hľadať potravinu…" style="flex:1"><button id="scan" class="b" hidden>Skenovať kód</button></div><div class="chips" id="fc"></div><div class="card fl" id="flist"></div><button id="cust" class="w100">+ Vlastná potravina</button></main>
 </section>
 
 <!-- ================= PLÁN ================= -->
@@ -141,6 +141,9 @@ main{max-width:640px;margin:0 auto;padding:0 16px}
 .wk .tr{height:22px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden}
 .wk .tr i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:6px}.wk .tr i.ov{background:var(--c)}
 .wk .tr s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}.bd{text-align:center;font-size:13px;line-height:1.25}.bd i{display:grid;place-content:center;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;background:#e7a400;color:#fff;font-style:normal;font-weight:800;font-size:17px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}.bd.off{opacity:.38}.bd.off i{background:var(--mut)}
+.chx{background:var(--bg);border-radius:14px;padding:12px;margin-top:10px}.chx .bar{margin:8px 0}
+.phg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.phg button{padding:0;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:3/4;background:var(--bg)}.phg img{width:100%;height:100%;object-fit:cover;display:block}.phg span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:2px 0}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.kp div{background:var(--bg);border-radius:14px;padding:10px 12px}.kp b{display:block;font-size:20px}.kp span{font-size:13px;color:var(--mut)}
 </style>
 <div class="top"><h1>Pokrok</h1></div>
@@ -148,7 +151,10 @@ main{max-width:640px;margin:0 auto;padding:0 16px}
 <div class="card"><div class="big" id="wsum"></div><div class="pg"><i id="wpg"></i></div><p class="mut" id="wpgl"></p></div>
 <div class="card"><h2>Váha</h2><svg id="chart" role="img" aria-label="Graf váhy"></svg>
 <div class="row" style="margin-top:10px"><input id="wv" type="number" step="0.1" inputmode="decimal" placeholder="kg" style="flex:1 1 90px"><input id="wd" type="date" style="flex:1 1 150px"><button class="b" id="wa">Uložiť</button></div><p class="mut">Váž sa ráno, nalačno, vždy rovnako. Váha kolíše o 1–2 kg denne – sleduj trend.</p></div>
-<div class="card"><h2>Posledných 7 dní</h2><div id="week"></div><div class="kp" id="wkp"></div></div>
+<div class="card"><div class="sb"><h2>Posledných 7 dní</h2><button id="rep" class="b">Týždenný report</button></div><div id="week"></div><div class="kp" id="wkp"></div></div>
+<div class="card"><div class="sb"><h2>Výzvy</h2><span class="mut" id="chN"></span></div><div id="chl"></div></div>
+<div class="card"><div class="sb"><h2>Odznaky</h2><span class="mut" id="bdN"></span></div><div class="bdg" id="bdl"></div></div>
+<div class="card"><div class="sb"><h2>Fotky pokroku</h2><button id="phAdd" class="b">+ Fotka</button></div><input type="file" id="phIn" accept="image/*" hidden><p class="mut" style="margin:6px 0 0">Fotka raz týždenne, rovnaké miesto, svetlo a oblečenie. Fotky ostávajú len v tomto zariadení.</p><div class="phg" id="phGrid"></div><button id="phCmp" class="w100" hidden style="margin-top:10px">Porovnať pred a po</button></div>
 <div class="card"><h2>Miery tela (cm)</h2><div class="g2"><label>Pás<input id="m_pas" type="number" step="0.5" inputmode="decimal"></label><label>Boky<input id="m_boky" type="number" step="0.5" inputmode="decimal"></label><label>Hrudník<input id="m_hrud" type="number" step="0.5" inputmode="decimal"></label><label>Stehno<input id="m_steh" type="number" step="0.5" inputmode="decimal"></label></div><button class="b w100" id="msave" style="margin-top:12px">Uložiť miery</button><div id="mlist" style="margin-top:8px"></div></div>
 <div class="card"><h2>História váženia</h2><div id="wlist"></div></div>
 </main>
@@ -177,8 +183,11 @@ main{max-width:640px;margin:0 auto;padding:0 16px}
 <label class="chk"><input type="checkbox" id="s_veg">Jedálniček bez mäsa a rýb</label>
 <label class="chk"><input type="checkbox" id="s_fast">Zobraziť prerušovaný pôst na Dnes</label>
 </div>
+<div class="card"><h2>Pripomienky</h2><div id="remBody"></div></div>
+<div class="card"><h2>Telefón</h2><div id="phoneBody"></div></div>
 <div class="card"><h2>Záloha dát</h2><p class="mut">Ulož si zálohu, alebo ju sem vlož a obnov.</p><textarea id="bk" placeholder="Sem vlož zálohu…"></textarea>
 <div class="row" style="margin-top:8px"><button id="bkc">Kopírovať zálohu</button><button id="bkl">Obnoviť z textu</button><button id="bkf" hidden>Uložiť do súboru</button><label style="margin:0"><span class="mut" style="display:none">Súbor</span><input type="file" id="bki" accept=".json,application/json,text/plain" hidden><button type="button" id="bkib">Načítať zo súboru</button></label><button class="bc" id="rst">Vymazať všetko</button></div></div>
+<style>.rr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin-top:12px}.rr input[type=time],.rr select{min-height:40px;padding:6px 8px;width:auto}.rr .t{display:flex;gap:6px;flex-wrap:wrap;align-items:center}</style>
 <p class="mut" style="margin:6px 4px 20px">Výpočty sú orientačné (Mifflin-St Jeor, MET). Appka je pre dospelých; pri zdravotných problémoch, tehotenstve, dojčení alebo užívaní liekov sa pred chudnutím a pôstom poraď s lekárom.</p>
 </main>
 </section>
@@ -210,11 +219,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const num=(v,d=1)=>Number(v).toLocaleString('sk-SK',{maximumFractionDigits:d});
 const K='chudnutie_v1';
-const EMPTY=()=>({profile:null,days:{},weights:{},custom:[],fav:[],plan:null,shop:[],fast:{active:null,plan:16,log:[]},meas:{},set:{veg:false,fast:true}});
+const EMPTY=()=>({profile:null,days:{},weights:{},custom:[],fav:[],plan:null,shop:[],fast:{active:null,plan:16,log:[]},meas:{},set:{veg:false,fast:true,steps:false,rem:{water:false,wEvery:2,wFrom:9,wTo:19,meals:false,mB:'08:00',mO:'12:00',mV:'18:30',weigh:false,wT:'07:00',move:false,mT:'17:00',fast:true}},ch:{},chDone:[],badges:[],photoN:0});
 let S=EMPTY();
-function fix(o){const e=EMPTY();S=Object.assign(e,o||{});S.fast=Object.assign(e.fast,S.fast||{});S.set=Object.assign(EMPTY().set,S.set||{});['custom','fav','shop'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});['days','weights','meas'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}})}
+function fix(o){const e=EMPTY();S=Object.assign(e,o||{});S.fast=Object.assign(e.fast,S.fast||{});S.set=Object.assign(EMPTY().set,S.set||{});S.set.rem=Object.assign(EMPTY().set.rem,S.set.rem||{});if(!S.ch||typeof S.ch!=='object')S.ch={};['custom','fav','shop','chDone','badges'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});['days','weights','meas'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}})}
 try{const r=localStorage.getItem(K);if(r)fix(JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let svT;const save=()=>{persist();clearTimeout(svT);svT=setTimeout(afterSave,350)};
+const A=window.Android,FEAT=(A&&A.features?String(A.features()):'').split(','),F=f=>FEAT.indexOf(f)>=0;
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dk(new Date());
@@ -367,7 +378,7 @@ function renderDnes(){
  if(document.activeElement!==$('#steps'))$('#steps').value=d.steps||'';
  const rows=d.ex.map(x=>`<div class="it"><span>${esc(x.name)} · ${x.min} min</span><span class="row" style="flex:none;gap:0;flex-wrap:nowrap"><span class="mut">−${x.kcal} kcal</span><button class="x" data-de="${x.id}" aria-label="Odstrániť">×</button></span></div>`);
  if(d.steps)rows.unshift(`<div class="it"><span>${num(d.steps,0)} krokov</span><span class="mut" style="padding-right:44px">−${stepK(d.steps)} kcal</span></div>`);
- $('#exl').innerHTML=rows.length?rows.join(''):'<p class="mut">Zatiaľ žiadny pohyb.</p>';
+ $('#exl').innerHTML=(S.set.steps&&cur===today()?'<p class="mut" style="margin:0 0 4px">Kroky sa načítavajú automaticky z telefónu.</p>':'')+(rows.length?rows.join(''):'<p class="mut">Zatiaľ žiadny pohyb.</p>');
  renderFast();
  const doy=Math.floor((new Date(cur+'T12:00')-new Date(cur.slice(0,4)+'-01-01T12:00'))/864e5);
  $('#tip').innerHTML=`<h2>Tip dňa</h2><p style="margin:6px 0 0">${TIPS[doy%TIPS.length]}</p>`;
@@ -386,7 +397,7 @@ function renderFast(){
 /* ================= STRAVA ================= */
 function recentNames(){const out=[];const ks=Object.keys(S.days).sort().reverse();for(const k of ks){for(const x of S.days[k].food.slice().reverse()){if(x.fn&&!out.includes(x.fn))out.push(x.fn);if(out.length>=15)return out}}return out}
 function renderStrava(){
- $('#selM').textContent=MEALS[selMeal];
+ $('#selM').textContent=MEALS[selMeal];$('#scan').hidden=!F('scan');
  const AF=allFoods(),cats=['Všetko','Obľúbené','Nedávne',...new Set(AF.map(f=>f.cat))];
  $('#fc').innerHTML=cats.map(c=>`<button data-fc="${esc(c)}" class="${c===fcat?'on':''}">${esc(c)}</button>`).join('');
  const q=norm($('#fs').value.trim()),rec=fcat==='Nedávne'?recentNames():null;
@@ -415,13 +426,13 @@ function foodSheet(i){
   let w=0;if($('#fwat')&&$('#fwat').checked){w=Math.max(1,Math.round(g/250));d.water+=w}
   save();closeSheet();toast('Pridané: '+f.n+(w?` · +${w} ${w===1?'pohár':w<5?'poháre':'pohárov'} vody`:''));renderStrava()};
 }
-function customSheet(){
- sheet(`<h3>Vlastná potravina</h3><p class="mut">Hodnoty nájdeš na obale (na 100 g).</p>
- <label>Názov<input id="cn"></label><div class="g2"><label>kcal na 100 g<input id="ck" type="number" inputmode="decimal"></label><label>Porcia (g)<input id="cp" type="number" inputmode="decimal" value="100"></label>
+function customSheet(code,msg,name){code=typeof code==='string'?code:'';
+ sheet(`<h3>Vlastná potravina</h3><p class="mut">${msg?esc(msg):'Hodnoty nájdeš na obale (na 100 g).'}</p>${code?`<p class="mut">Čiarový kód: ${esc(code)}</p>`:''}
+ <label>Názov<input id="cn" value="${esc(name||'')}"></label><div class="g2"><label>kcal na 100 g<input id="ck" type="number" inputmode="decimal"></label><label>Porcia (g)<input id="cp" type="number" inputmode="decimal" value="100"></label>
  <label>Bielkoviny (g)<input id="cb" type="number" inputmode="decimal"></label><label>Sacharidy (g)<input id="cs" type="number" inputmode="decimal"></label><label>Tuky (g)<input id="ct" type="number" inputmode="decimal"></label></div>
  <button class="b w100" id="csave" style="margin-top:14px">Uložiť</button>`);
  $('#csave').onclick=()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||$('#ck').value===''||!(k>=0)){toast('Vyplň názov a kcal');return}
-  S.custom.push({n,k,p:+$('#cb').value||0,c:+$('#cs').value||0,f:+$('#ct').value||0,pg:+$('#cp').value||100,pl:'porcia'});save();closeSheet();fcat='Vlastné';renderStrava();toast('Uložené')};
+  S.custom.push(Object.assign({n,k,p:+$('#cb').value||0,c:+$('#cs').value||0,f:+$('#ct').value||0,pg:+$('#cp').value||100,pl:'porcia'},code?{code}:{}));save();closeSheet();fcat='Vlastné';renderStrava();toast('Uložené')};
 }
 
 /* ================= PLÁN: jedálniček ================= */
@@ -561,6 +572,7 @@ function renderPokrok(){
  // história
  $('#wlist').innerHTML=ks.length?ks.slice().reverse().slice(0,60).map((k,i,a)=>{const prev=a[i+1],df=prev?S.weights[k]-S.weights[prev]:0;
   return `<div class="it"><span>${new Date(k+'T12:00').toLocaleDateString('sk-SK')}</span><span class="row" style="flex:none;gap:0;flex-wrap:nowrap"><b>${num(S.weights[k])} kg</b><span class="mut" style="width:54px;text-align:right">${prev?(df>0?'+':'')+num(df):''}</span><button class="x" data-dw="${k}" aria-label="Odstrániť">×</button></span></div>`}).join(''):'<p class="mut">Zatiaľ žiadne váženie.</p>';
+ renderCh();renderBadges();renderPhotos();
  drawChart();
 }
 function drawChart(){
@@ -592,7 +604,7 @@ function renderProfil(){
  $('#welcome').textContent=p?'Údaje pre výpočet denného cieľa.':'Vitaj! Vyplň pár údajov a appka ti vypočíta denný príjem kalórií.';
  if(p&&!$('#v-profil').contains(document.activeElement)){$('#p_sex').value=p.sex;$('#p_age').value=p.age;$('#p_h').value=p.h;$('#p_w').value=curW();$('#p_goal').value=p.goal;$('#p_rate').value=p.rate;$('#p_act').value=p.act}
  $('#s_veg').checked=!!S.set.veg;$('#s_fast').checked=!!S.set.fast;
- $('#bkf').hidden=!window.Android;
+ $('#bkf').hidden=!window.Android;renderRem();renderPhone();
  const c=calc(),r=$('#pres');r.hidden=!c;if(!c)return;
  const end=c.weeks?new Date(Date.now()+c.weeks*7*864e5).toLocaleDateString('sk-SK',{month:'long',year:'numeric'}):null;
  r.innerHTML=`<h2>Tvoj plán</h2><div class="res">
@@ -619,6 +631,206 @@ function saveProfil(){
  if(first)go('dnes');else render();
 }
 
+/* ================= TELEFÓN: widget, kroky ================= */
+function afterSave(){syncWidget();checkBadges()}
+function syncWidget(){if(!A||!A.updateWidget)return;try{const t=today(),d=S.days[t]||{};A.updateWidget(JSON.stringify({day:t,goal:S.profile?goalK():0,eaten:dayEat(t),burn:dayBurn(t),water:d.water||0,wgoal:waterGoal(),steps:d.steps||0}))}catch(e){}}
+function syncSteps(){
+ if(!A||!S.set.steps||!A.getSteps)return;
+ try{const o=JSON.parse(A.getSteps());let ch=false;Object.keys(o).forEach(k=>{const d=D(k);if(o[k]>(d.steps||0)){d.steps=o[k];ch=true}});if(ch){persist();if(tab==='dnes'&&document.activeElement!==$('#steps'))renderDnes()}}catch(e){}
+}
+let stT=0;
+window.onSteps=n=>{const d=D(today());if(n<=(d.steps||0))return;d.steps=n;persist();const now=Date.now();if(now-stT>5000){stT=now;syncWidget();if(tab==='dnes'&&cur===today()&&document.activeElement!==$('#steps'))renderDnes()}};
+window.onPerm=(name,ok)=>{
+ if(/POST_NOTIFICATIONS/.test(name)){if(ok){applyRem();toast('Pripomienky sú zapnuté')}else toast('Bez povolenia notifikácií pripomienky nefungujú. Povoľ ich v nastaveniach telefónu.')}
+ if(/ACTIVITY_RECOGNITION/.test(name)){if(ok){S.set.steps=true;A.setSteps(true);persist();toast('Krokomer je zapnutý');setTimeout(syncSteps,1500)}else{S.set.steps=false;persist();toast('Bez povolenia „Fyzická aktivita“ krokomer nefunguje')}if(tab==='profil')renderProfil()}
+};
+
+/* ================= PRIPOMIENKY ================= */
+const hmParse=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return [h||0,m||0]};
+const WATER_TXT=['Napi sa – pohár vody ťa osvieži.','Smäd sa často tvári ako hlad. Daj si vodu.','Ďalší pohár do pitného režimu?','Voda = energia. Pohár teraz?'];
+function applyRem(){
+ if(!A||!A.scheduleDaily)return;const r=S.set.rem;
+ A.cancelRange(100,199);
+ if(r.water){let i=0;for(let h=+r.wFrom;h<=+r.wTo&&i<20;h+=+r.wEvery){A.scheduleDaily(100+i,h,0,'Čas na vodu',WATER_TXT[i%WATER_TXT.length]);i++}}
+ if(r.meals){[['Raňajky',r.mB],['Obed',r.mO],['Večera',r.mV]].forEach(([n,t],j)=>{const [h,m]=hmParse(t);A.scheduleDaily(120+j,h,m,n+' – zapíš si jedlo','Ťukni a zapíš, čo si jedol. Stačí pár sekúnd.')})}
+ if(r.weigh){const [h,m]=hmParse(r.wT);A.scheduleDaily(130,h,m,'Ranné váženie','Odváž sa nalačno a zapíš váhu v appke.')}
+ if(r.move){const [h,m]=hmParse(r.mT);A.scheduleDaily(140,h,m,'Čas na pohyb','Krátka prechádzka alebo 10 minút cvičenia? Každý krok sa počíta.')}
+ if(!r.fast&&A.cancel)A.cancel(200);
+}
+function fastNotify(on){if(!A||!A.scheduleAt)return;const a=S.fast.active;if(on&&a&&S.set.rem.fast){A.scheduleAt(200,a.start+a.h*36e5,'Pôst splnený',`Máš za sebou ${a.h} hodín pôstu. Môžeš sa najesť – a ukonči pôst v appke.`);if(!A.hasPerm('android.permission.POST_NOTIFICATIONS'))A.requestPerm('android.permission.POST_NOTIFICATIONS')}else A.cancel(200)}
+function renderRem(){
+ const el=$('#remBody');
+ if(!F('notify')){el.innerHTML='<p class="mut" style="margin:6px 0 0">Pripomienky (voda, jedlo, váženie, pohyb, koniec pôstu) fungujú v Android appke.</p>';return}
+ const r=S.set.rem,ck=(id,v)=>`<input type="checkbox" id="${id}" ${v?'checked':''}>`,tm=(id,v)=>`<input type="time" id="${id}" value="${v}">`,hs=(id,v,a,b)=>`<select id="${id}">${Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${+v===h?'selected':''}>${pad(h)}:00</option>`).join('')}</select>`;
+ el.innerHTML=`<div class="rr">
+ ${ck('r_water',r.water)}<div><b>Voda</b><div class="t">každé <select id="r_wEvery">${[1,2,3].map(x=>`<option value="${x}" ${+r.wEvery===x?'selected':''}>${x} h</option>`).join('')}</select> od ${hs('r_wFrom',r.wFrom,6,14)} do ${hs('r_wTo',r.wTo,15,22)}</div></div>
+ ${ck('r_meals',r.meals)}<div><b>Zapísať jedlo</b><div class="t">${tm('r_mB',r.mB)}${tm('r_mO',r.mO)}${tm('r_mV',r.mV)}</div></div>
+ ${ck('r_weigh',r.weigh)}<div><b>Ranné váženie</b><div class="t">${tm('r_wT',r.wT)}</div></div>
+ ${ck('r_move',r.move)}<div><b>Pohyb</b><div class="t">${tm('r_mT',r.mT)}</div></div>
+ ${ck('r_fast',r.fast)}<div><b>Koniec pôstu</b><div class="mut">Upozorní, keď pôst skončí.</div></div></div>
+ <div class="row" style="margin-top:14px"><button class="b" id="remSave" style="flex:1 1 150px">Uložiť pripomienky</button><button id="remTest" style="flex:1 1 150px">Skúšobná notifikácia</button></div>`;
+}
+function saveRem(){
+ const r=S.set.rem,v=id=>$('#'+id);
+ r.water=v('r_water').checked;r.wEvery=+v('r_wEvery').value;r.wFrom=+v('r_wFrom').value;r.wTo=+v('r_wTo').value;
+ r.meals=v('r_meals').checked;r.mB=v('r_mB').value||'08:00';r.mO=v('r_mO').value||'12:00';r.mV=v('r_mV').value||'18:30';
+ r.weigh=v('r_weigh').checked;r.wT=v('r_wT').value||'07:00';r.move=v('r_move').checked;r.mT=v('r_mT').value||'17:00';r.fast=v('r_fast').checked;
+ save();
+ const any=r.water||r.meals||r.weigh||r.move||r.fast;
+ if(any&&!A.hasPerm('android.permission.POST_NOTIFICATIONS'))A.requestPerm('android.permission.POST_NOTIFICATIONS');
+ else{applyRem();toast(any?'Pripomienky uložené':'Pripomienky vypnuté')}
+}
+function renderPhone(){
+ const el=$('#phoneBody');
+ if(!A){el.innerHTML='<p class="mut" style="margin:6px 0 0">Krokomer, widget na plochu, skener čiarových kódov a zdieľanie reportu fungujú v Android appke.</p>';return}
+ el.innerHTML=(F('steps')?`<label class="chk"><input type="checkbox" id="s_steps" ${S.set.steps?'checked':''}>Krokomer z telefónu</label><p class="mut" style="margin:4px 0 0 36px">Kroky sa počítajú aj keď je appka zavretá. Treba povoliť „Fyzická aktivita“. Kroky spred zapnutia nevidí.</p>`:'<p class="mut">Tento telefón nemá senzor krokov – kroky zadávaj ručne.</p>')+
+ `<p style="margin:14px 0 0"><b>Widget na plochu</b></p><p class="mut" style="margin:2px 0 0">Podrž prst na prázdnom mieste plochy → Widgety → Chudnutie. Ukazuje zostatok kalórií, vodu a kroky.</p>`;
+}
+
+/* ================= SKENER ================= */
+window.onBarcode=(code,err)=>{if(!code){if(err&&err!=='cancel')toast('Skener: '+err);return}lookupCode(String(code).trim())};
+const r1=v=>Math.round((+v||0)*10)/10;
+function lookupCode(code){
+ const AF=allFoods(),ix=AF.findIndex(f=>f.code===code);if(ix>=0)return foodSheet(ix);
+ toast('Hľadám produkt '+code+'…');
+ fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_sk,product_name_cs,brands,nutriments,serving_quantity,quantity,categories_tags').then(r=>r.json()).then(j=>{
+  if(j.status!==1||!j.product)return customSheet(code,'Produkt sa v databáze nenašiel. Zadaj hodnoty z obalu – nabudúce ho appka spozná.');
+  const p=j.product,n=p.nutriments||{};let k=n['energy-kcal_100g'];if(k==null&&n.energy_100g!=null)k=n.energy_100g/4.184;
+  const name=[p.product_name_sk||p.product_name_cs||p.product_name||'Produkt',p.brands?String(p.brands).split(',')[0].trim():''].filter(Boolean).join(' – ');
+  if(k==null)return customSheet(code,'Produkt „'+name+'“ nemá v databáze kalórie. Doplň ich z obalu.',name);
+  const liquid=/beverage|drink|water|juice/.test((p.categories_tags||[]).join(' '))||/\d\s*(ml|l)\b/i.test(p.quantity||'');
+  S.custom.push({n:name,k:r1(k),p:r1(n.proteins_100g),c:r1(n.carbohydrates_100g),f:r1(n.fat_100g),su:r1(n.sugars_100g),pg:Math.round(+p.serving_quantity||(liquid?250:100)),pl:'porcia',code,cat:liquid?'Nápoje':'Naskenované'});
+  save();foodSheet(allFoods().length-1);
+ }).catch(()=>toast('Produkt sa nedá vyhľadať – skontroluj internet'));
+}
+
+/* ================= ODZNAKY A VÝZVY ================= */
+const allDays=()=>Object.keys(S.days).sort();
+function bestStreak(){let best=0,run=0,prev=null;allDays().filter(has).forEach(k=>{run=prev&&shift(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k});return best}
+const countDays=fn=>allDays().filter(k=>{try{return fn(k)}catch(e){return false}}).length;
+const exCount=()=>allDays().reduce((a,k)=>a+(S.days[k].ex||[]).length,0);
+const drinkSugar=k=>(S.days[k]&&S.days[k].food||[]).reduce((a,x)=>a+(x.su||0),0);
+function lostKg(){const p=S.profile;if(!p)return 0;const v=Object.values(S.weights);if(!v.length)return 0;return Math.max(0,(p.start||p.w)-Math.min(...v))}
+const BADGES=[
+['first','Prvý zápis','Zapíš prvé jedlo','1',()=>allDays().some(has)],
+['st3','3 dni v rade','Séria 3 dní so zápisom','3',()=>bestStreak()>=3],
+['st7','Týždeň v rade','Séria 7 dní so zápisom','7',()=>bestStreak()>=7],
+['st30','Mesiac v rade','Séria 30 dní so zápisom','30',()=>bestStreak()>=30],
+['wat','Pitný režim','Splň denný cieľ vody','H₂O',()=>countDays(k=>(S.days[k].water||0)>=waterGoal())>=1],
+['wat7','Vodník','7 dní so splneným cieľom vody','7×',()=>countDays(k=>(S.days[k].water||0)>=waterGoal())>=7],
+['k10','10 000 krokov','Prejdi 10 000 krokov za deň','10k',()=>countDays(k=>(S.days[k].steps||0)>=10000)>=1],
+['ex1','Prvý tréning','Zapíš prvý pohyb','▶',()=>exCount()>=1],
+['ex10','Športovec','10 zapísaných pohybov','10',()=>exCount()>=10],
+['ex30','Neúnavný','30 zapísaných pohybov','30',()=>exCount()>=30],
+['f1','Prvý pôst','Dokonči prerušovaný pôst','16h',()=>S.fast.log.length>=1],
+['f10','Majster pôstu','10 dokončených pôstov','10×',()=>S.fast.log.length>=10],
+['nosug','Bez cukru','Deň so zápisom bez sladených nápojov','0g',()=>countDays(k=>has(k)&&drinkSugar(k)<=5)>=1],
+['kg1','Prvé kilo dole','Zhoď 1 kg','−1',()=>lostKg()>=1],
+['kg5','Mínus päť','Zhoď 5 kg','−5',()=>lostKg()>=5],
+['kg10','Mínus desať','Zhoď 10 kg','−10',()=>lostKg()>=10],
+['half','Polovica cesty','Prejdi polovicu cesty k cieľu','½',()=>{const p=S.profile;return p&&(p.start||p.w)>p.goal&&lostKg()>=((p.start||p.w)-p.goal)/2}],
+['goal','Cieľ!','Dosiahni cieľovú váhu','★',()=>{const p=S.profile;return p&&(p.start||p.w)>p.goal&&curW()<=p.goal}],
+['plan','Plánovač','Vytvor si jedálniček','☰',()=>!!S.plan],
+['photo','Prvá fotka','Pridaj fotku pokroku','◐',()=>S.photoN>0],
+['ch1','Výzva splnená','Dokonči prvú výzvu','✓',()=>S.chDone.length>=1],
+['ch3','Lovec výziev','Dokonči 3 výzvy','3✓',()=>S.chDone.length>=3]
+];
+function checkBadges(){
+ const nw=BADGES.filter(b=>S.badges.indexOf(b[0])<0&&(()=>{try{return !!b[4]()}catch(e){return false}})());
+ checkChallenges();
+ if(!nw.length)return;S.badges=S.badges.concat(nw.map(b=>b[0]));persist();
+ toast('Nový odznak: '+nw.map(b=>b[1]).join(', '));if(tab==='pokrok')renderBadges();
+}
+function renderBadges(){
+ $('#bdN').textContent=S.badges.length+' z '+BADGES.length;
+ $('#bdl').innerHTML=BADGES.map(b=>`<div class="bd ${S.badges.indexOf(b[0])<0?'off':''}" title="${esc(b[2])}"><i>${b[3]}</i><b>${b[1]}</b><br><span class="mut" style="font-size:13px">${b[2]}</span></div>`).join('');
+}
+const CH=[
+{id:'nosugar7',n:'7 dní bez sladených nápojov',d:7,info:'Deň so zápisom a najviac 5 g cukru z nápojov.',ok:k=>has(k)&&drinkSugar(k)<=5},
+{id:'goal7',n:'7 dní v kalorickom cieli',d:7,info:'Zapísané jedlo a neprekročený cieľ.',ok:k=>has(k)&&dayEat(k)<=goalK()+dayBurn(k)},
+{id:'water14',n:'14 dní pitný režim',d:14,info:'Každý deň splnený cieľ vody.',ok:k=>!!S.days[k]&&(S.days[k].water||0)>=waterGoal()},
+{id:'steps7',n:'7 dní po 10 000 krokov',d:7,info:'Aspoň 10 000 krokov denne.',ok:k=>!!S.days[k]&&(S.days[k].steps||0)>=10000},
+{id:'move10',n:'10 dní pohybu',d:10,info:'Každý deň aspoň 150 kcal spálených pohybom alebo krokmi.',ok:k=>dayBurn(k)>=150},
+{id:'log30',n:'30 dní zapisovania',d:30,info:'Každý deň aspoň jeden zápis jedla.',ok:k=>has(k)}
+];
+function chState(c){const st=S.ch[c.id];if(!st)return null;let n=0,k=st.start,fail=false;const t=today();
+ while(k<=t){if(c.ok(k))n++;else if(k<t){fail=true;break}k=shift(k,1)}
+ return {n:Math.min(n,c.d),fail,done:n>=c.d,start:st.start}}
+function checkChallenges(){CH.forEach(c=>{const s=chState(c);if(s&&s.done){delete S.ch[c.id];S.chDone.push({id:c.id,date:today()});persist();toast('Výzva splnená: '+c.n+'!')}})}
+function renderCh(){
+ const act=CH.filter(c=>S.ch[c.id]).length;$('#chN').textContent=act?act+' aktívne':'';
+ $('#chl').innerHTML=CH.map(c=>{const s=chState(c),done=S.chDone.filter(x=>x.id===c.id).length;
+  if(!s)return `<div class="chx"><div class="sb"><div><b>${c.n}</b><br><span class="mut">${c.info}${done?' · splnená '+done+'×':''}</span></div><button data-chs="${c.id}">Začať</button></div></div>`;
+  return `<div class="chx"><div class="sb"><b>${c.n}</b><span class="mut">${s.n} / ${c.d} dní</span></div><div class="bar"><i style="width:${s.n/c.d*100}%;${s.fail?'background:var(--c)':''}"></i></div>${s.fail?`<div class="sb"><span class="mut">Séria sa prerušila. Nevadí – skús znova.</span><button data-chs="${c.id}">Znova</button></div>`:`<div class="sb"><span class="mut">Od ${fmtDate(s.start)} · ${c.info}</span><button class="x" data-chx="${c.id}" aria-label="Zrušiť výzvu">×</button></div>`}</div>`}).join('');
+}
+
+/* ================= FOTKY ================= */
+const PDB={db:null,
+ open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const r=indexedDB.open('chudnutie_foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ req(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const r=fn(db.transaction('p',mode).objectStore('p'));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ all(){return this.req('readonly',s=>s.getAll())},put(o){return this.req('readwrite',s=>s.put(o))},del(id){return this.req('readwrite',s=>s.delete(id))}};
+let PHOTOS=[];
+function renderPhotos(){
+ PDB.all().then(a=>{PHOTOS=a.sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
+  $('#phGrid').innerHTML=PHOTOS.map(p=>`<button data-ph="${esc(p.id)}"><img src="${p.data}" alt="Fotka ${fmtDate(p.date)}"><span>${fmtDate(p.date)}${p.w?' · '+num(p.w)+' kg':''}</span></button>`).join('');
+  $('#phCmp').hidden=PHOTOS.length<2;
+ }).catch(()=>{$('#phGrid').innerHTML='<p class="mut">Fotky sa v tomto prehliadači nedajú uložiť.</p>';$('#phAdd').disabled=true});
+}
+function addPhoto(file){
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const M=900,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  PDB.put({id:uid(),date:today(),w:curW(),data:c.toDataURL('image/jpeg',0.8)}).then(()=>{S.photoN=(S.photoN||0)+1;save();toast('Fotka uložená');renderPhotos()}).catch(()=>toast('Fotku sa nepodarilo uložiť'))};
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('Tento obrázok sa nedá načítať')};img.src=url;
+}
+function photoSheet(id){const p=PHOTOS.find(x=>x.id===id);if(!p)return;
+ sheet(`<h3>${new Date(p.date+'T12:00').toLocaleDateString('sk-SK')}</h3><p class="mut">${p.w?num(p.w)+' kg':''}</p><img src="${p.data}" alt="" style="width:100%;border-radius:14px;margin:8px 0"><button class="bc w100" id="phDel">Vymazať fotku</button>`);
+ $('#phDel').onclick=()=>{const b=$('#phDel');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Naozaj? Ťukni znova';return}PDB.del(id).then(()=>{closeSheet();renderPhotos()})};
+}
+function compareSheet(){
+ const opts=sel=>PHOTOS.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${fmtDate(p.date)}${p.w?' · '+num(p.w)+' kg':''}</option>`).join('');
+ const a=PHOTOS[PHOTOS.length-1].id,b=PHOTOS[0].id;
+ sheet(`<h3>Pred a po</h3><div class="g2" style="gap:8px;margin-top:10px"><select id="cA">${opts(a)}</select><select id="cB">${opts(b)}</select></div><div class="g2" style="gap:8px;margin-top:8px" id="cImg"></div><p id="cDiff" style="font-size:20px;font-weight:800;text-align:center;margin:10px 0 0"></p>`);
+ const up=()=>{const x=PHOTOS.find(p=>p.id===$('#cA').value),y=PHOTOS.find(p=>p.id===$('#cB').value);$('#cImg').innerHTML=[x,y].map(p=>`<img src="${p.data}" alt="" style="width:100%;border-radius:12px;aspect-ratio:3/4;object-fit:cover">`).join('');
+  const d=x.w&&y.w?y.w-x.w:null,days=Math.round((new Date(y.date)-new Date(x.date))/864e5);$('#cDiff').textContent=d!=null?(d<=0?'−':'+')+num(Math.abs(d))+' kg za '+days+' dní':''};
+ $('#cA').onchange=up;$('#cB').onchange=up;up();
+}
+
+/* ================= TÝŽDENNÝ REPORT ================= */
+function weekStats(){
+ const days=Array.from({length:7},(_,i)=>shift(today(),i-6)),g=goalK(),logged=days.filter(has);
+ const ks=Object.keys(S.weights).sort(),before=ks.filter(k=>k<=shift(today(),-7)),inW=ks.filter(k=>k>shift(today(),-7));
+ const w0=before.length?S.weights[before[before.length-1]]:(inW.length>1?S.weights[inW[0]]:null),w1=ks.length?S.weights[ks[ks.length-1]]:null;
+ return {days,g,vals:days.map(dayEat),avg:logged.length?Math.round(logged.reduce((a,k)=>a+dayEat(k),0)/logged.length):0,logged:logged.length,inGoal:logged.filter(k=>dayEat(k)<=g+dayBurn(k)).length,
+  steps:days.reduce((a,k)=>a+(S.days[k]&&S.days[k].steps||0),0),ex:days.reduce((a,k)=>a+(S.days[k]&&S.days[k].ex||[]).length,0),burn:days.reduce((a,k)=>a+dayBurn(k),0),
+  water:days.reduce((a,k)=>a+(S.days[k]&&S.days[k].water||0),0)/7*0.25,dw:w0!=null&&w1!=null&&w0!==w1?w1-w0:null,w1}}
+function drawReport(){
+ const s=weekStats(),c=document.createElement('canvas'),W=1080,H=1350;c.width=W;c.height=H;const x=c.getContext('2d'),FN='Outfit, system-ui, sans-serif';
+ const G='#178a55',INK='#13201a',MUT='#5b6e65',CO='#e8492a';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=G;x.fillRect(0,0,W,470);
+ x.fillStyle='#fff';x.font=`800 76px ${FN}`;x.fillText('Môj týždeň',70,130);
+ x.font=`400 38px ${FN}`;x.globalAlpha=.9;x.fillText(fmtDate(s.days[0])+' – '+fmtDate(s.days[6])+' '+s.days[6].slice(0,4),70,190);x.globalAlpha=1;
+ x.font=`800 150px ${FN}`;x.fillText(s.dw!=null?(s.dw<=0?'−':'+')+num(Math.abs(s.dw))+' kg':(s.w1?num(s.w1)+' kg':'–'),70,370);
+ x.font=`400 36px ${FN}`;x.globalAlpha=.9;x.fillText(s.dw!=null?'zmena váhy za týždeň':'aktuálna váha',74,430);x.globalAlpha=1;
+ const st=[[s.avg?s.avg+' kcal':'–','priemerne denne'],[s.inGoal+' / '+s.logged,'dní v cieli'],[num(s.steps,0),'krokov spolu'],[String(s.ex),'tréningov'],[num(s.water,1)+' l','vody denne'],[(n=>n+' '+(n===1?'deň':n>1&&n<5?'dni':'dní'))(bestStreak()),'najdlhšia séria']];
+ st.forEach(([v,l],i)=>{const cx=70+(i%3)*325,cy=540+Math.floor(i/3)*180;x.fillStyle='#f1f6f3';x.beginPath();if(x.roundRect)x.roundRect(cx,cy,300,150,24);else x.rect(cx,cy,300,150);x.fill();
+  x.fillStyle=INK;x.font=`800 50px ${FN}`;x.fillText(v,cx+26,cy+76);x.fillStyle=MUT;x.font=`400 30px ${FN}`;x.fillText(l,cx+26,cy+122)});
+ const top=930,bh=280,mx=Math.max(s.g*1.3,...s.vals,1),bw=100,gap=(W-140-7*bw)/6;
+ x.fillStyle=INK;x.font=`800 40px ${FN}`;x.fillText('Kalórie po dňoch',70,top-20);
+ s.days.forEach((k,i)=>{const v=s.vals[i],h=v/mx*bh,bx=70+i*(bw+gap);x.fillStyle='#dcf1e5';x.fillRect(bx,top+20,bw,bh);x.fillStyle=v>s.g+dayBurn(k)?CO:G;x.fillRect(bx,top+20+bh-h,bw,h);
+  x.fillStyle=MUT;x.font=`600 30px ${FN}`;x.textAlign='center';x.fillText(WD[wdIdx(k)],bx+bw/2,top+bh+64);x.textAlign='left'});
+ const gy=top+20+bh-s.g/mx*bh;x.strokeStyle=INK;x.setLineDash([12,10]);x.lineWidth=3;x.beginPath();x.moveTo(60,gy);x.lineTo(W-60,gy);x.stroke();x.setLineDash([]);
+ x.fillStyle=INK;x.font=`600 26px ${FN}`;x.textAlign='right';x.fillText('cieľ '+s.g,W-64,gy-10);x.textAlign='left';
+ x.fillStyle=MUT;x.font=`400 30px ${FN}`;x.fillText('Chudnutie · '+S.badges.length+' odznakov',70,H-50);
+ return c.toDataURL('image/png');
+}
+function reportSheet(){
+ const url=drawReport(),b64=url.split(',')[1],name='chudnutie-tyzden-'+today()+'.png';
+ sheet(`<h3>Týždenný report</h3><img src="${url}" alt="Týždenný report" style="width:100%;border-radius:14px;margin:10px 0">
+ ${A?`<div class="row">${F('share')?'<button class="b" id="rpShare" style="flex:1">Zdieľať</button>':''}<button id="rpSave" style="flex:1">Uložiť do Stiahnutých</button></div>`:'<p class="mut">Podrž prst na obrázku a ulož si ho, alebo sprav snímku obrazovky.</p>'}`);
+ if($('#rpShare'))$('#rpShare').onclick=()=>A.shareImage(b64,name,'Môj týždeň v appke Chudnutie');
+ if($('#rpSave'))$('#rpSave').onclick=()=>A.saveFile(b64,name);
+}
+
 /* ================= RENDER ================= */
 function render(){
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
@@ -638,8 +850,8 @@ document.addEventListener('click',e=>{
  if(ds.df){const d=D(cur);d.food=d.food.filter(x=>x.id!==ds.df);save();return renderDnes()}
  if(ds.de){const d=D(cur);d.ex=d.ex.filter(x=>x.id!==ds.de);save();return renderDnes()}
  if(ds.fh){S.fast.plan=+ds.fh;save();return renderFast()}
- if(b.id==='fstart'){S.fast.active={start:Date.now(),h:S.fast.plan};save();toast('Pôst začal');return renderFast()}
- if(b.id==='fstop'){const a=S.fast.active;if(a){const ms=Date.now()-a.start;if(ms>=36e5*0.5)S.fast.log.push({s:a.start,e:Date.now(),h:a.h});S.fast.active=null;save();toast(ms>=a.h*36e5?'Výborne, pôst splnený!':'Pôst ukončený po '+hm(ms))}return renderFast()}
+ if(b.id==='fstart'){S.fast.active={start:Date.now(),h:S.fast.plan};save();fastNotify(true);toast('Pôst začal');return renderFast()}
+ if(b.id==='fstop'){const a=S.fast.active;if(a){const ms=Date.now()-a.start;if(ms>=36e5*0.5)S.fast.log.push({s:a.start,e:Date.now(),h:a.h});S.fast.active=null;save();fastNotify(false);toast(ms>=a.h*36e5?'Výborne, pôst splnený!':'Pôst ukončený po '+hm(ms))}return renderFast()}
  // strava
  if(ds.fc){fcat=ds.fc;return renderStrava()}
  if(ds.food!=null)return foodSheet(+ds.food);
@@ -665,6 +877,15 @@ document.addEventListener('click',e=>{
  if(ds.ec){ecat=ds.ec;return renderCviky()}
  if(ds.ex!=null){const x=EX[+ds.ex],min=+$('#em'+ds.ex).value||0;if(min<=0)return;D(cur).ex.push({id:uid(),name:x.n,min,kcal:exK(x.met,min)});save();return toast(`${x.n}: −${exK(x.met,min)} kcal${cur!==today()?' ('+fmtDate(cur)+')':''}`)}
  if(ds.plan!=null)return startPlan(+ds.plan);
+ if(b.id==='scan'){A.scanBarcode();return}
+ if(b.id==='remSave')return saveRem();
+ if(b.id==='remTest'){if(!A.hasPerm('android.permission.POST_NOTIFICATIONS')){A.requestPerm('android.permission.POST_NOTIFICATIONS');return}A.testNotify('Chudnutie','Takto budú vyzerať pripomienky.');return}
+ if(ds.chs){S.ch[ds.chs]={start:today()};save();toast('Výzva začala – držím palce!');return renderCh()}
+ if(ds.chx){delete S.ch[ds.chx];save();return renderCh()}
+ if(b.id==='phAdd')return $('#phIn').click();
+ if(ds.ph)return photoSheet(ds.ph);
+ if(b.id==='phCmp')return compareSheet();
+ if(b.id==='rep')return reportSheet();
  // pokrok
  if(ds.dw){delete S.weights[ds.dw];save();return renderPokrok()}
 });
@@ -673,6 +894,8 @@ document.addEventListener('change',e=>{
  if(t.dataset.sc){const x=S.shop.find(i=>i.id===t.dataset.sc);if(x){x.done=t.checked;save();renderNak()}}
  if(t.id==='s_veg'){S.set.veg=t.checked;save();toast(t.checked?'Nový jedálniček bude bez mäsa':'Jedálniček môže obsahovať mäso')}
  if(t.id==='s_fast'){S.set.fast=t.checked;save()}
+ if(t.id==='s_steps'){if(t.checked){A.requestPerm('android.permission.ACTIVITY_RECOGNITION')}else{S.set.steps=false;A.setSteps(false);save();toast('Krokomer vypnutý')}}
+ if(t.id==='phIn'&&t.files[0]){addPhoto(t.files[0]);t.value=''}
  if(t.id==='bki'&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#bk').value=r.result;restore()};r.readAsText(t.files[0]);t.value=''}
 });
 $('#prev').onclick=()=>{cur=shift(cur,-1);renderDnes()};
@@ -681,7 +904,7 @@ $('#qa').onclick=()=>{const n=$('#qn').value.trim()||'Jedlo',k=Math.round(+$('#q
 $('#stepsSave').onclick=()=>{const s=Math.max(0,Math.round(+$('#steps').value||0));D(cur).steps=s;save();$('#steps').blur();toast(s?`${num(s,0)} krokov = −${stepK(s)} kcal`:'Kroky vymazané');renderDnes()};
 $('#fs').oninput=renderStrava;$('#rs').oninput=renderRec;
 $('#sadd')||0;document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sadd')$('#saddb').click()});
-$('#cust').onclick=customSheet;
+$('#cust').onclick=()=>customSheet();
 $('#wa').onclick=()=>{const v=+$('#wv').value,d=$('#wd').value||today();if(!(v>=30&&v<=300))return toast('Zadaj váhu v kg');if(d>today())return toast('Dátum nemôže byť v budúcnosti');S.weights[d]=Math.round(v*10)/10;$('#wv').value='';save();toast('Váha uložená');renderPokrok()};
 $('#msave').onclick=()=>{const o={};[['pas','m_pas'],['boky','m_boky'],['hrud','m_hrud'],['steh','m_steh']].forEach(([k,id])=>{const v=+$('#'+id).value;if(v>0)o[k]=v});if(!Object.keys(o).length)return toast('Zadaj aspoň jednu mieru');S.meas[today()]=Object.assign(S.meas[today()]||{},o);['m_pas','m_boky','m_hrud','m_steh'].forEach(id=>$('#'+id).value='');save();toast('Miery uložené');renderPokrok()};
 $('#psave').onclick=saveProfil;
@@ -692,7 +915,8 @@ $('#bkib').onclick=()=>$('#bki').click();
 $('#bkf').onclick=()=>{const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S));a.download='chudnutie-zaloha-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()};
 $('#rst').onclick=()=>{const b=$('#rst');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Naozaj? Klikni znova';setTimeout(()=>{b.dataset.ok='';b.textContent='Vymazať všetko'},3000);return}S=EMPTY();save();b.dataset.ok='';b.textContent='Vymazať všetko';go('profil');render();toast('Všetko vymazané')};
 setInterval(()=>{if(tab==='dnes'&&S.fast.active&&!document.hidden)renderFast();if(cur!==today()&&tab==='dnes'&&cur===shift(today(),-1)&&new Date().getHours()<1){}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='dnes')renderDnes()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;syncSteps();if(tab==='dnes')renderDnes()});
+if(A&&S.set.steps&&A.setSteps)A.setSteps(true);syncSteps();setTimeout(afterSave,800);
 
 window.claude?.hot?.snapshot?.(()=>({tab,cur,seg,pday}));
 const start=d=>{d=d||{};const h=location.hash.slice(1);
